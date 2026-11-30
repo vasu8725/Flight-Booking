@@ -28,6 +28,7 @@ function createApp() {
     app.use('/api/flights', require('./routes/flights'));
     app.use('/api/bookings', require('./routes/bookings'));
     app.use('/api/passengers', require('./routes/passengers'));
+    app.use('/api/reviews', require('./routes/reviews'));
 
     app.use(notFound);
     app.use(errorHandler);
