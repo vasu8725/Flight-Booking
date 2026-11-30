@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from "react";
 import "../BookingFlight.css";
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 
 const Confirmation = () => {
   const [info, setInfo] = useState({});
   const [booked, setBooked] = useState(false);
-  const [seatBooked , setSeatBooked] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const navigate = useNavigate();
-  const username = localStorage.getItem('username');
   const seatSelected = localStorage.getItem('seatSelected');
   useEffect(() => {
     const ClickedFlightDetails = localStorage.getItem("ClickedFlightDetails");
@@ -26,28 +26,12 @@ const Confirmation = () => {
     event.preventDefault();
     if(info.flightNumber){
       try {
-        const response = await fetch(`http://localhost:5000/api/bookings?flightId=${info.flightNumber}&username=${username}&seat=${seatSelected}&seatClass=economy&price=${info.price.economy}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            flightId: info.flightNumber,
-            username: username,
-            seat: seatSelected,
-            seatClass: "economy",
-            price: info.price.economy,
-          }),
-        });
-  
-        if (response.ok) {
-          setBooked(true);
-        } else {
-          setSeatBooked(true);
-          console.error("Booking failed:", response.statusText);
-        }
+        // Only the flight and seat are sent: the passenger comes from the login token
+        // and the price from the flight record on the server.
+        await api('/api/bookings', { method: 'POST', body: { flightNumber: info.flightNumber, seat: seatSelected } });
+        setBooked(true);
       } catch (error) {
-        console.error("Error booking seat:", error);
+        setErrorMessage(error.message);
       }
     }
   };
@@ -175,6 +159,7 @@ const Confirmation = () => {
               >
                 Confirm Booking
               </button>
+              {errorMessage && <p className="passengerDetails" role="alert" style={{ color: '#b00020' }}>{errorMessage} Please go back and pick another seat.</p>}
             </div>
           </div>
         </div>

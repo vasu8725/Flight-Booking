@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import '../profile.css';
 import leftArrow from './Left arrow.png';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 
 const Trips = () => {
   const [activeTab, setActiveTab] = useState('current-bookings');
@@ -12,32 +13,20 @@ const Trips = () => {
   });
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
-  const UserName = localStorage.getItem('username');
+  const [error, setError] = useState('');
 
   useEffect(() => {
     fetchBookingsData();
-  }, [UserName]);
+  }, []);
 
   const fetchBookingsData = () => {
-    const endpoints = [
-      `http://localhost:5000/api/bookings/confirmed/${UserName}`,
-      `http://localhost:5000/api/bookings/completed/${UserName}`,
-      `http://localhost:5000/api/bookings/cancelled/${UserName}`
-    ];
-
-    Promise.all(endpoints.map(endpoint => fetch(endpoint).then(response => response.json())))
-      .then(([confirmedBookings, completedBookings, cancelledBookings]) => {
-        setBookings({
-          current: confirmedBookings,
-          completed: completedBookings,
-          cancelled: cancelledBookings
-        });
-        setLoading(false);
+    api('/api/bookings/mine')
+      .then(data => setBookings(data))
+      .catch(err => {
+        console.error('Error fetching bookings:', err);
+        setError(err.message);
       })
-      .catch(error => {
-        console.error('Error fetching bookings:', error);
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
   };
 
   const handleBack = () => {
@@ -57,20 +46,13 @@ const Trips = () => {
   }
 
   const handleDetails = (bookingId) => {
-    fetch(`http://localhost:5000/api/bookings/${bookingId}`, {
-      method: 'DELETE'
-    })
-    .then(response => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      console.log('Booking Cancelled successfully.');
-    })
-    .catch(error => {
-      console.error('Error cancelling booking:', error);
-    });
-  }
-  
+    api(`/api/bookings/${bookingId}`, { method: 'DELETE' })
+      .then(() => {
+        setError('');
+        fetchBookingsData();
+      })
+      .catch(err => setError(err.message));
+  };
 
   if (loading) {
     return <div></div>;
@@ -86,6 +68,7 @@ const Trips = () => {
             </button>
             <h1>Trips</h1>
           </div>
+          {error && <p className='error-message' role='alert'>{error}</p>}
           <div className="top-bar">
             <button 
               className={`tab-btn ${activeTab === 'current-bookings' ? 'active' : ''}`} 

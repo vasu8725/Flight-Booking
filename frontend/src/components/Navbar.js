@@ -1,20 +1,13 @@
-import React, { useEffect} from 'react';
+import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlane } from '@fortawesome/free-solid-svg-icons';
 import { Link } from 'react-router-dom';
+import { clearSession } from '../api';
+import { useSession } from '../auth';
 
-const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
-    const handleLogout = () => {
-        setIsLoggedIn(false);
-        localStorage.removeItem('token');
-    };
-
-    useEffect(() => {
-        const token = localStorage.getItem('token'); 
-        if (token) {
-            setIsLoggedIn(true);
-        }
-    }, []); 
+const Navbar = () => {
+    const session = useSession();
+    const role = session?.user?.role;
 
     return (
         <div className="navbar-container">
@@ -31,11 +24,10 @@ const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
                     <Link to="/CheckIn">Check-in</Link>
                     <Link to="/Reviews_Ratings">Ratings & Reviews</Link>
                     <Link to="/RR">Submit Feedback</Link>
-                    {isLoggedIn ? (
-                        <>
-                            <Link to="/Profile">My Profile</Link>
-                            <a onClick={handleLogout} style={{ cursor: 'pointer' }}>Logout</a>
-                        </>
+                    {role === 'admin' && <Link to="/Admin">Admin</Link>}
+                    {role === 'passenger' && <Link to="/Profile">My Profile</Link>}
+                    {session ? (
+                        <a href="/login" onClick={(e) => { e.preventDefault(); clearSession(); }}>Logout</a>
                     ) : (
                         <Link to="/login">Login</Link>
                     )}

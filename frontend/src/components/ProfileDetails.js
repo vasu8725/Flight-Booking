@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import leftArrow from './Left arrow.png';
 import '../profile.css';
 import { useNavigate } from 'react-router-dom';
+import { api, getSession, setSession } from '../api';
 
 const ProfileDetails = () => {
   const navigate = useNavigate();
@@ -13,24 +14,16 @@ const ProfileDetails = () => {
   });
   const [isEditable, setIsEditable] = useState(false);
   const [updateMessage, setUpdateMessage] = useState('');
-  const UserName = localStorage.getItem('username');
 
   useEffect(() => {
     fetchProfileData();
-  }, [UserName]);
+  }, []);
 
   const fetchProfileData = () => {
-    fetch(`http://localhost:5000/api/passengers/${UserName}`)
-      .then(response => response.json())
+    api('/api/passengers/me')
       .then(data => {
-        console.log('Fetched profile data:', data);
         const { name, username, contact, email } = data;
-        setProfileData({
-          name: name || '',
-          username: username || '',
-          phoneNumber: contact || '',
-          email: email || ''
-        });
+        setProfileData({ name: name || '', username: username || '', phoneNumber: contact || '', email: email || '' });
       })
       .catch(error => {
         console.error('Error fetching the profile data:', error);
@@ -43,34 +36,21 @@ const ProfileDetails = () => {
 
   const toggleEdit = () => {
     if (isEditable) {
-      fetch(`http://localhost:5000/api/passengers/${UserName}`, {
+      // The username identifies the account (bookings reference it) so it is never sent for update
+      api('/api/passengers/me', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: profileData.name,
-          username: profileData.username,
-          contact: profileData.phoneNumber,
-          email: profileData.email,
-        }),
+        body: { name: profileData.name, contact: profileData.phoneNumber, email: profileData.email },
       })
-        .then(response => {
-          if (!response.ok) {
-            throw new Error('Network response was not ok');
-          }
-          return response.json();
-        })
         .then(data => {
-          console.log('Profile update response:', data);
-          localStorage.setItem('username', profileData.username);
+          const session = getSession();
+          if (session) setSession({ ...session, user: { ...session.user, name: data.name, email: data.email } });
           setUpdateMessage('Profile updated successfully!');
-          setTimeout(() => setUpdateMessage(''), 3000); 
+          setTimeout(() => setUpdateMessage(''), 3000);
         })
         .catch(error => {
           console.error('Error updating the profile:', error);
-          setUpdateMessage('Failed to update profile. Please try again.');
-          setTimeout(() => setUpdateMessage(''), 3000); 
+          setUpdateMessage(`Failed to update profile: ${error.message}`);
+          setTimeout(() => setUpdateMessage(''), 3000);
         });
     }
     setIsEditable(!isEditable);

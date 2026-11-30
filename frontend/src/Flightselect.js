@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import "./App.css";
 import "./Flightselect.css";
 import { useNavigate } from 'react-router-dom';
+import { useSession } from './auth';
 
-export default function Flightselect({isLoggedIn}) {
+export default function Flightselect() {
+  const isLoggedIn = Boolean(useSession());
   const [info, setInfo] = useState([]);
   const [showLoginMessage, setShowLoginMessage] = useState(false);
   const navigate = useNavigate();
@@ -11,10 +13,12 @@ export default function Flightselect({isLoggedIn}) {
   useEffect(() => {
     const flightSearchResults = localStorage.getItem("flightSearchResults");
     if (flightSearchResults) {
-      const parsedInfo = JSON.parse(flightSearchResults).map(flight => ({
-        ...flight,
-        showReviews: false
-      }));
+      const results = JSON.parse(flightSearchResults);
+      // One way: an array. Round trip: { outbound: [...], return: [...] } shown as two labelled legs.
+      const flights = Array.isArray(results)
+        ? results.map(f => ({ ...f, leg: null }))
+        : [...results.outbound.map(f => ({ ...f, leg: 'Outbound flights' })), ...results.return.map(f => ({ ...f, leg: 'Return flights' }))];
+      const parsedInfo = flights.map(flight => ({ ...flight, showReviews: false }));
       setInfo(parsedInfo);
     }
   }, []);
@@ -59,10 +63,13 @@ export default function Flightselect({isLoggedIn}) {
           const formattedDateDeparture = `${departureDateObject.getUTCDate() < 10 ? '0' : ''}${departureDateObject.getUTCDate()}-${departureDateObject.getUTCMonth() + 1 < 10 ? '0' : ''}${departureDateObject.getUTCMonth() + 1}-${departureDateObject.getUTCFullYear()}`;
           const formattedDateArrival = `${arrivalDateObject.getUTCDate() < 10 ? '0' : ''}${arrivalDateObject.getUTCDate()}-${arrivalDateObject.getUTCMonth() + 1 < 10 ? '0' : ''}${arrivalDateObject.getUTCMonth() + 1}-${arrivalDateObject.getUTCFullYear()}`;
 
+          const showLegTitle = flight.leg && (index === 0 || info[index - 1].leg !== flight.leg);
+
           return (
+            <React.Fragment key={index}>
+            {showLegTitle && <h3 className="leg-title">{flight.leg}</h3>}
             <div
               className="flightdeatils_review"
-              key={index}
               id="flight"
               onClick={() => handleFlightClick(index)}
             >
@@ -123,6 +130,7 @@ export default function Flightselect({isLoggedIn}) {
                 </div>
               )}
             </div>
+            </React.Fragment>
           );
         })
       ) : (

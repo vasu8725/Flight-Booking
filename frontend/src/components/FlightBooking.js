@@ -1,3 +1,4 @@
+import { api } from '../api';
 import React, { useState , useEffect} from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowRight, faArrowRightArrowLeft } from '@fortawesome/free-solid-svg-icons';
@@ -9,7 +10,7 @@ const FlightBooking = () => {
     const [to, setTo] = useState('Select a City');
     const [showFromOptions, setShowFromOptions] = useState(false);
     const [showToOptions, setShowToOptions] = useState(false);
-    const [ways, setWays] = useState('One way');
+    const [ways, setWays] = useState('oneway');
     const [fromSearch, setFromSearch] = useState('');
     const [toSearch, setToSearch] = useState('');
     const [departDate, setDepartDate] = useState('');
@@ -21,10 +22,8 @@ const FlightBooking = () => {
     useEffect(() => {
         const fetchCities = async () => {
             try {
-                const response = await fetch('http://localhost:5000/api/airports');
-                const data = await response.json();
-                const cityNames = data.map(airport => airport.city);
-                setCities(cityNames);
+                const data = await api('/api/airports');
+                setCities(data.map(airport => airport.city));
             } catch (error) {
                 console.error('Error fetching cities:', error);
                 setErrorMessage('There was an error fetching the city data. Please try again later.');
@@ -39,25 +38,16 @@ const FlightBooking = () => {
     
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (from === 'Select a City' || to === 'Select a City' || !departDate || !ways) {
+        if (from === 'Select a City' || to === 'Select a City' || !departDate || !ways || (ways === 'roundtrip' && !returnDate)) {
             setErrorMessage("Please fill in all the required fields !!");
             return;
         }
-        try {
-            fetch(`http://localhost:5000/api/flightsavailable?from=${from}&to=${to}&startDate=${departDate}&endDate=${returnDate}&tripType=${ways}`)
-                .then((response) => response.json())
-                .then((data) => {
-                    localStorage.setItem('flightSearchResults', JSON.stringify(data));
-                    navigate('/Flightselect');
-                })
-                .catch((error) => {
-                    console.error('Error fetching flight data:', error);
-                    setErrorMessage('There was an error fetching the flight data. Please try again later.');
-                });
-        } catch (error) {
-            console.error('Unexpected error:', error);
-            setErrorMessage('An unexpected error occurred. Please try again later.');
-        }
+        api('/api/flights/search', { query: { from, to, startDate: departDate, endDate: returnDate, tripType: ways } })
+            .then((data) => {
+                localStorage.setItem('flightSearchResults', JSON.stringify(data));
+                navigate('/Flightselect');
+            })
+            .catch((error) => setErrorMessage(error.message || 'There was an error fetching the flight data. Please try again later.'));
     };
 
     return (
@@ -70,8 +60,8 @@ const FlightBooking = () => {
                     <div className="trips">
                         <FontAwesomeIcon icon={faArrowRight} />
                         <select id="ways" value={ways} onChange={(e) => setWays(e.target.value)}>
-                            <option value="one way">One way</option>
-                            {/* <option value="Round trip">Round trip</option> */}
+                            <option value="oneway">One way</option>
+                            <option value="roundtrip">Round trip</option>
                         </select>
                     </div>
                 </div>
@@ -107,14 +97,18 @@ const FlightBooking = () => {
                             value={departDate}
                             onChange={(e) => setDepartDate(e.target.value)}
                         />
-                        {/* <span className="date-field" id="minus">-</span>
-                        <input
-                            type="date"
-                            className="date-field"
-                            placeholder="Add return trip"
-                            value={returnDate}
-                            onChange={(e) => setReturnDate(e.target.value)}
-                        /> */}
+                        {ways === 'roundtrip' && (
+                            <>
+                                <span className="date-label">Return Date :</span>
+                                <input
+                                    type="date"
+                                    className="date-field"
+                                    value={returnDate}
+                                    min={departDate}
+                                    onChange={(e) => setReturnDate(e.target.value)}
+                                />
+                            </>
+                        )}
                     </div>
                     {errorMessage && <div className="error-message">{errorMessage}</div>}
                     <button type="submit" className="search-button">Search Flight</button>

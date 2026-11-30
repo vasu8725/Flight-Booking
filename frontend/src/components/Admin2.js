@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import '../admin.css';
+import { api } from '../api';
+
 
 const Admin2 = () => {
     const [viewAirportsSection, setViewAirportsSection] = useState(false);
@@ -22,13 +24,7 @@ const Admin2 = () => {
         setLoading(true);
         setError(null);
         try {
-            const response = await fetch(`http://localhost:5000/api/airports/country/${countryName}`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch airports');
-            }
-            const data = await response.json();
-            setAirports(data);
-            console.log(data);
+            setAirports(await api(`/api/airports/country/${encodeURIComponent(countryName)}`));
         } catch (err) {
             setError(err.message);
         } finally {
@@ -42,54 +38,35 @@ const Admin2 = () => {
 
     const handleDeleteAirport = async (airportCity) => {
         try {
-            const response = await fetch(`http://localhost:5000/api/airports/${airportCity}`, {
-                method: 'DELETE'
-            });
-            
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(`Failed to delete airport: ${errorData.message || response.statusText}`);
-            }
-    
+            await api(`/api/airports/${encodeURIComponent(airportCity)}`, { method: 'DELETE' });
+
             const updatedAirports = airports.filter(airport => airport.city !== airportCity);
             setAirports(updatedAirports);
             setDeleteMessage("Airport deleted successfully");
             setDeleteAirportCity('');
             setTimeout(() => setDeleteMessage(""), 3000); 
         } catch (error) {
-            console.error('Error deleting airport:', error);
+            setDeleteMessage(error.message);
+            setTimeout(() => setDeleteMessage(""), 4000);
         }
     };
 
     const handleAddAirport = async () => {
         try {
-            const response = await fetch('http://localhost:5000/api/airports', {
+            const newAirport = await api('/api/airports', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    name: newAirportName,
-                    code: newAirportCode,
-                    city: newAirportCity,
-                    country: newAirportCountry
-                })
+                body: { name: newAirportName, code: newAirportCode, city: newAirportCity, country: newAirportCountry }
             });
-
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(`Failed to add airport: ${errorData.message || response.statusText}`);
-            }
             setAddMessage("Airport added successfully");
             setTimeout(() => setAddMessage(""), 3000); 
             setNewAirportName('');
             setNewAirportCode('');
             setNewAirportCity('');
             setNewAirportCountry('');
-            const newAirport = await response.json();
             setAirports([...airports, newAirport]);
         } catch (error) {
-            console.error('Error adding airport:', error);
+            setAddMessage(error.message);
+            setTimeout(() => setAddMessage(""), 4000);
         }
     };
 

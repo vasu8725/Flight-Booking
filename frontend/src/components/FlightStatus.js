@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import '../CheckIn.css';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 
 const FlightStatus = () => {
   const [bookingId, setBookingId] = useState('');
@@ -17,21 +18,13 @@ const FlightStatus = () => {
       setMessage('Please enter Flight Number');
       return;
     }
-    fetch(`http://localhost:5000/api/flights/${bookingId}`)
-      .then(response => {
-        if (!response.ok) {
-          return response.text().then(errorMessage => {
-            throw new Error(errorMessage);
-          });
-        }
-        return response.json();
-      })
+    api(`/api/flights/${encodeURIComponent(bookingId.trim())}`)
       .then(data => {
         setFlightStatus(data.status);
         setMessage('');
       })
       .catch(error => {
-        console.error('Error fetching flight status:', error);
+        setFlightStatus('');
         setMessage(error.message);
       });
   };

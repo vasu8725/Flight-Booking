@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import '../admin.css';
+import { api } from '../api';
+
 
 export default function Admin1_1() {
     const [viewDate, setViewDate] = useState('');
@@ -29,14 +31,9 @@ export default function Admin1_1() {
 
     const handleViewFlights = async () => {
         try {
-            const response = await fetch(`http://localhost:5000/api/flightsbyDate?startDate=${viewDate}`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch flights');
-            }
-            const flightsData = await response.json();
-            setFlights(flightsData);
+            setFlights(await api('/api/flights/by-date', { query: { startDate: viewDate } }));
         } catch (error) {
-            console.error('Error fetching flights:', error);
+            alert(`Could not load flights: ${error.message}`);
             setFlights([]);
         }
     };
@@ -80,17 +77,7 @@ export default function Admin1_1() {
         };
 
         try {
-            const response = await fetch(`http://localhost:5000/api/flights/${flightNumber}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(updatedFlight)
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to update flight');
-            }
+            await api(`/api/flights/${encodeURIComponent(flightNumber)}`, { method: 'PUT', body: updatedFlight });
 
             setFlights(prevFlights => prevFlights.map(flight =>
                 flight.flightNumber === flightNumber
@@ -115,21 +102,17 @@ export default function Admin1_1() {
 
             setEditModalVisible(false);
         } catch (error) {
-            console.error('Error updating flight:', error);
+            alert(`Could not update flight: ${error.message}`);
         }
     };
 
     const handleDeleteFlight = async (flightNumber) => {
         try {
-            const response = await fetch(`http://localhost:5000/api/flights/cancel/${flightNumber}`, {
-                method: 'DELETE',
-            });
-            if (!response.ok) {
-                throw new Error('Failed to delete flight');
-            }
+            if (!window.confirm(`Cancel flight ${flightNumber}? All its bookings will be cancelled and passengers emailed.`)) return;
+            await api(`/api/flights/${encodeURIComponent(flightNumber)}`, { method: 'DELETE' });
             setFlights(flights.filter(flight => flight.flightNumber !== flightNumber));
         } catch (error) {
-            console.error('Error deleting flight:', error);
+            alert(`Could not cancel flight: ${error.message}`);
         }
     };
 

@@ -4,6 +4,7 @@ import '../profile.css';
 import suitcase from './suitcase.webp';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
+import { getSession } from '../api';
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -12,7 +13,7 @@ const Profile = () => {
     navigate('/Trips');
   };
 
-  const username = localStorage.getItem('username');
+  const username = getSession()?.user?.username;
 
   return (
     <div className='outerDiv'>

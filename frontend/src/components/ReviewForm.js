@@ -1,3 +1,4 @@
+import { api } from '../api';
 import React, { useState, useEffect } from 'react';
 import '../review.css'; 
 
@@ -27,37 +28,14 @@ const ReviewForm = () => {
 
   const handleFormSubmit = (event) => {
     event.preventDefault();
-    const username = localStorage.getItem('username');
-    const reviewData = {
-      username: username,
-      flightNumber,
-      rating: rating.toString(),
-      comment: reviewText
-    };
-    console.log('http://localhost:5000/api/addreviews/newairline');
-    fetch('http://localhost:5000/api/addreviews/newairline', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(reviewData)
-    })
-    .then((response) => {
-      if (!response.ok) {
-        return response.text().then(errorMessage => {
-          throw new Error(errorMessage);
-        });
-      }
-      return response.json();
-    })
-    .then(data => {
+    api('/api/reviews', { method: 'POST', body: { flightNumber: flightNumber.trim(), rating: Number(rating), comment: reviewText } })
+    .then(() => {
       setMessage('Review submitted successfully!');
       setRating(0);
       setReviewText('');
       setFlightNumber('');
     })
     .catch(error => {
-      console.error('Error submitting review:', error);
       setMessage(`Failed to submit review: ${error.message}`);
     });
   };

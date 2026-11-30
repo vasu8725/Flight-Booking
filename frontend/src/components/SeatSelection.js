@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import '../BookingFlight.css';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 
 const SeatSelection = () => {
     const [availableSeats, setAvailableSeats] = useState([]);
@@ -24,18 +25,9 @@ const SeatSelection = () => {
     }, [info]);
 
     const fetchAvailableSeats = () => {
-        try {
-            fetch(`http://localhost:5000/api/flights/${info.flightNumber}/seats`)
-            .then((response) => response.json())
-            .then((data) => {
-                setAvailableSeats(data.economy);
-            })
-            .catch((error) => {
-                console.error('Error fetching available seats :', error);
-            });
-        } catch (error) {
-            console.error('Error fetching available seats:', error);
-        }
+        api(`/api/flights/${encodeURIComponent(info.flightNumber)}/seats`)
+            .then((data) => setAvailableSeats(data.economy))
+            .catch((error) => setMessage(error.message));
     };
 
     const onConfirm = (event) => {

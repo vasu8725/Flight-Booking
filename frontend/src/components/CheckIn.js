@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import '../CheckIn.css';
 import CheckIn_Header from './CheckIn_Header';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../api';
 
 const CheckIn = () => {
   const [bookingId, setBookingId] = useState('');
@@ -17,28 +18,9 @@ const CheckIn = () => {
       setMessage('Please enter your Booking ID');
       return;
     }
-    fetch(`http://localhost:5000/api/checkin/${bookingId}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ checkinStatus: true })
-    })
-    .then(response => {
-      if (!response.ok) {
-        return response.text().then(errorMessage => {
-          throw new Error(errorMessage);
-        });
-      }
-      return response.json();
-    })
-    .then(data => {
-      setMessage('Web Check-In Successful');
-    })
-    .catch(error => {
-      console.error('Error updating check-in status:', error);
-      setMessage(error.message);
-    });
+    api(`/api/bookings/${encodeURIComponent(bookingId.trim())}/checkin`, { method: 'PUT' })
+      .then(() => setMessage('Web Check-In Successful'))
+      .catch(error => setMessage(error.message));
   };
 
   return (

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../Reviews&Ratings.css';
+import { api } from '../api';
 
 const Reviews = () => {
   const [overallRating, setOverallRating] = useState(0);
@@ -7,27 +8,11 @@ const Reviews = () => {
   const [reviews, setReviews] = useState([]);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/reviews')
-      .then(response => {
-        if (!response.ok) {
-          throw new Error('Failed to fetch reviews');
-        }
-        return response.json();
-      })
+    api('/api/reviews')
       .then(data => {
-        console.log(data);
-        if (Array.isArray(data) && data.length > 0) {
-          const firstItem = data[0]; 
-          if (firstItem && firstItem.ratings && firstItem.reviews) {
-            setOverallRating(firstItem.ratings.average.toFixed(2));
-            setReviewCount(firstItem.ratings.count);
-            setReviews(firstItem.reviews);
-          } else {
-            throw new Error('Invalid data format received from server');
-          }
-        } else {
-          throw new Error('Empty or invalid data received from server');
-        }
+        setOverallRating(Number(data.ratings.average).toFixed(2));
+        setReviewCount(data.ratings.count);
+        setReviews(data.reviews);
       })
       .catch(error => console.error('Error fetching reviews:', error));
   }, []);

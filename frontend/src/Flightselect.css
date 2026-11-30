@@ -217,3 +217,9 @@
         margin-top: 10px;
     }
 }
+
+.leg-title {
+  margin: 18px 0 6px;
+  color: #1a2b4c;
+  font-size: 1.1rem;
+}

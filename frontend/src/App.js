@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import './App.css';
 import FlightBooking from './components/FlightBooking';
@@ -16,18 +16,15 @@ import ReviewForm from './components/ReviewForm'
 import Reviews from './components/Review';
 import Admin from './components/Admin';
 import FlightStatus from './components/FlightStatus';
+import { RequireRole } from './auth';
 
-const App = () => {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+const App = () => (
+    <Router>
+        <AppContent />
+    </Router>
+);
 
-    return (
-        <Router>
-            <AppContent isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
-        </Router>
-    );
-};
-
-const AppContent = ({ isLoggedIn, setIsLoggedIn }) => {
+const AppContent = () => {
     const location = useLocation();
     const hideNavbarPaths = ['/Profile', '/ProfileDetails', '/Trips' , '/CheckIn' , '/RR' , '/Reviews_Ratings' , '/Admin' , '/FlightStatus'].map(path => path.toLowerCase());
     const currentPath = location.pathname.replace(/\/+$/, '').toLowerCase();
@@ -35,21 +32,21 @@ const AppContent = ({ isLoggedIn, setIsLoggedIn }) => {
 
     return (
         <div>
-            {!hideNavbar && <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />}
+            {!hideNavbar && <Navbar />}
             <Routes>
                 <Route exact path="/" element={<FlightBooking />} />
-                <Route exact path="/FlightSelect" element={<Flightselect isLoggedIn={isLoggedIn} />} />
-                <Route exact path="/login" element={<LoginPage setIsLoggedIn={setIsLoggedIn} />} />
-                <Route exact path="/FlightDetails" element={<FlightDetails />} />
-                <Route exact path="/SeatSelection" element={<SeatSelection />} />
-                <Route exact path="/Confirmation" element={<Confirmation />} />
-                <Route exact path="/Profile" element={<Profile />} />
-                <Route exact path="/ProfileDetails" element={<ProfileDetails />} />
-                <Route exact path="/Trips" element={<Trips />} />
+                <Route exact path="/FlightSelect" element={<Flightselect />} />
+                <Route exact path="/login" element={<LoginPage />} />
+                <Route exact path="/FlightDetails" element={<RequireRole role="passenger"><FlightDetails /></RequireRole>} />
+                <Route exact path="/SeatSelection" element={<RequireRole role="passenger"><SeatSelection /></RequireRole>} />
+                <Route exact path="/Confirmation" element={<RequireRole role="passenger"><Confirmation /></RequireRole>} />
+                <Route exact path="/Profile" element={<RequireRole role="passenger"><Profile /></RequireRole>} />
+                <Route exact path="/ProfileDetails" element={<RequireRole role="passenger"><ProfileDetails /></RequireRole>} />
+                <Route exact path="/Trips" element={<RequireRole role="passenger"><Trips /></RequireRole>} />
                 <Route exact path='/CheckIn' element={<CheckIn/>} />
                 <Route exact path='/RR' element={<ReviewForm/>} />
                 <Route exact path='/Reviews_Ratings' element={<Reviews/>} />
-                <Route exact path='/Admin' element={<Admin/>} />
+                <Route exact path='/Admin' element={<RequireRole role="admin"><Admin/></RequireRole>} />
                 <Route exact path='/FlightStatus' element={<FlightStatus/>} />
             </Routes>
         </div>

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import '../admin.css';
+import { api } from '../api';
+
 
 export default function Admin1_5() {
     const [flightNumberToDelete, setFlightNumberToDelete] = useState('');
@@ -11,15 +13,12 @@ export default function Admin1_5() {
     const handleDeleteFlight = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch(`http://localhost:5000/api/flights/cancel/${flightNumberToDelete}`, {
-                method: 'DELETE',
-            });
-            if (!response.ok) {
-                throw new Error('Failed to delete flight');
-            }
+            if (!window.confirm(`Cancel flight ${flightNumberToDelete}? All its bookings will be cancelled and passengers emailed.`)) return;
+            const result = await api(`/api/flights/${encodeURIComponent(flightNumberToDelete.trim())}`, { method: 'DELETE' });
+            alert(`Flight cancelled (${result.cancelledBookings} bookings cancelled)`);
             setFlightNumberToDelete('');
         } catch (error) {
-            console.error('Error deleting flight:', error);
+            alert(`Could not cancel flight: ${error.message}`);
         }
     };
 

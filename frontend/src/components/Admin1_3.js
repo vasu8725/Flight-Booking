@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import '../admin.css';
+import { api } from '../api';
+
+
+// datetime-local gives local time without a zone; send an absolute instant
+const toIso = (v) => new Date(v).toISOString();
 
 export default function Admin1_3() {
     const [flightNumber, setFlightNumber] = useState('');
@@ -10,7 +15,6 @@ export default function Admin1_3() {
     const [arrScheduledTime, setArrScheduledTime] = useState('');
     const [arrActualTime, setArrActualTime] = useState('');
     const [economySeats, setEconomySeats] = useState('');
-    const [economySeatAvailability, setEconomySeatAvailability] = useState([]);
     const [economyPrice, setEconomyPrice] = useState('');
     const [flightStatus, setFlightStatus] = useState('');
     const [flightDuration, setFlightDuration] = useState('');
@@ -48,10 +52,6 @@ export default function Admin1_3() {
         setEconomySeats(e.target.value);
     }
     
-    const handleEconomySeatAvailabilityChange = (e) => {
-        setEconomySeatAvailability(e.target.value.split(',').map(item => item.trim()));
-    }
-    
     const handleEconomyPriceChange = (e) => {
         setEconomyPrice(e.target.value);
     }
@@ -71,45 +71,22 @@ export default function Admin1_3() {
     const handleAddFlight = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch(`http://localhost:5000/api/flights/daily?count=${count}`, {
+            const data = await api('/api/flights/daily', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    departure: {
-                        airportCity: depAirport,
-                        scheduledTime: depScheduledTime,
-                        actualTime: depActualTime
-                    },
-                    arrival: {
-                        airportCity: arrAirport,
-                        scheduledTime: arrScheduledTime,
-                        actualTime: arrActualTime
-                    },
-                    flightNumber: flightNumber,
-                    capacity: {
-                        economySeats: economySeats
-                    },
-                    seatAvailability: {
-                        economy: economySeatAvailability
-                    },
-                    price: {
-                        economy: economyPrice
-                    },
+                query: { count }, body: {
+                    departure: { airportCity: depAirport, scheduledTime: toIso(depScheduledTime), actualTime: depActualTime ? toIso(depActualTime) : '' },
+                    arrival: { airportCity: arrAirport, scheduledTime: toIso(arrScheduledTime), actualTime: arrActualTime ? toIso(arrActualTime) : '' },
+                    flightNumber: flightNumber.trim(),
+                    capacity: { economySeats },
+                    price: { economy: economyPrice },
                     status: flightStatus,
                     duration: flightDuration
-                })
+                }
             });
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(`Failed to add flight: ${errorData.message || response.statusText}`);
-            }
-            const newFlight = await response.json();
-            console.log(newFlight);
-            resetFormFields(); 
+            alert(data.count ? `${data.count} flights added` : 'Flight added');
+            resetFormFields();
         } catch (error) {
-            console.error('Error adding flight:', error);
+            alert(`Could not add flight: ${error.message}`);
         }
     };
     const resetFormFields = () => {
@@ -121,7 +98,6 @@ export default function Admin1_3() {
         setArrScheduledTime('');
         setArrActualTime('');
         setEconomySeats('');
-        setEconomySeatAvailability([]);
         setEconomyPrice('');
         setFlightStatus('');
         setFlightDuration('');
@@ -179,7 +155,6 @@ export default function Admin1_3() {
                         name="dep-actual-time-daily"
                         value={depActualTime}
                         onChange={handleDepActualTimeChange}
-                        required
                     />
 
                     <label htmlFor="arr-scheduled-time-daily">Arrival Scheduled time:</label>
@@ -199,7 +174,6 @@ export default function Admin1_3() {
                         name="arr-actual-time-daily"
                         value={arrActualTime}
                         onChange={handleArrActualTimeChange}
-                        required
                     />
 
                     <label htmlFor="economy-seats-daily">Economy Seats:</label>
@@ -209,16 +183,6 @@ export default function Admin1_3() {
                         name="economy-seats-daily"
                         value={economySeats}
                         onChange={handleEconomySeatsChange}
-                        required
-                    />
-
-                    <label htmlFor="economy-seat-availability-daily">Economy Seat Availability (comma separated):</label>
-                    <input
-                        type="text"
-                        id="economy-seat-availability-daily"
-                        name="economy-seat-availability-daily"
-                        value={economySeatAvailability.join(', ')}
-                        onChange={handleEconomySeatAvailabilityChange}
                         required
                     />
 
@@ -232,24 +196,22 @@ export default function Admin1_3() {
                         required
                     />
 
-                    <label htmlFor="flight-status-daily">Flight Status:</label>
+                    <label htmlFor="flight-status-daily">Flight Status (optional, default "scheduled"):</label>
                     <input
                         type="text"
                         id="flight-status-daily"
                         name="flight-status-daily"
                         value={flightStatus}
                         onChange={handleFlightStatusChange}
-                        required
                     />
 
-                    <label htmlFor="flight-duration-daily">Flight Duration (in minutes):</label>
+                    <label htmlFor="flight-duration-daily">Flight Duration in minutes (optional, calculated if blank):</label>
                     <input
                         type="number"
                         id="flight-duration-daily"
                         name="flight-duration-daily"
                         value={flightDuration}
                         onChange={handleFlightDurationChange}
-                        required
                     />
                     <label htmlFor="count-daily">Count(Number of Days):</label>
                     <input

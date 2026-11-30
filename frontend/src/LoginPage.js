@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './LoginPage.css'; 
+import { useNavigate, useLocation } from 'react-router-dom';
+import './LoginPage.css';
+import { api, setSession } from './api';
 
-const LoginPage = ({ setIsLoggedIn }) => {
+const LoginPage = () => {
     const [isSignup, setIsSignup] = useState(true);
     const [role, setRole] = useState('passenger');
     const [message, setMessage] = useState('');
     const [logIn, setLogIn] = useState(false);
     const navigate = useNavigate();
+    const afterLogin = useLocation().state?.from || '/';
 
     const handleSignupSubmit = async (event) => {
         event.preventDefault();
@@ -18,21 +20,9 @@ const LoginPage = ({ setIsLoggedIn }) => {
         const contact = event.target.signupContact.value;
 
         try {
-            const response = await fetch(`http://localhost:5000/api/passenger/register?username=${username}&password=${password}&email=${email}&name=${name}&contact=${contact}`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ username, password, email , name , contact }),
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || 'Signup failed');
-            }
-            localStorage.setItem('token', true);
-            localStorage.setItem('username', username);
-            setIsLoggedIn(true);
-            navigate(-1);
+            const data = await api('/api/auth/register', { method: 'POST', body: { username, password, email, name, contact } });
+            setSession({ token: data.token, user: data.user });
+            navigate(afterLogin, { replace: true });
         } catch (error) {
             setMessage(error.message || 'Signup failed. Please try again.');
         }
@@ -44,20 +34,9 @@ const LoginPage = ({ setIsLoggedIn }) => {
         const password = event.target.loginPassword.value;
 
         try {
-            const response = await fetch(`http://localhost:5000/api/passenger/authenticate?username=${username}&password=${password}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || 'Login failed');
-            }
-            localStorage.setItem('token', true);
-            localStorage.setItem('username', username);
-            setIsLoggedIn(true);
-            navigate(-1);
+            const data = await api('/api/auth/login', { method: 'POST', body: { username, password, role: 'passenger' } });
+            setSession({ token: data.token, user: data.user });
+            navigate(afterLogin, { replace: true });
         } catch (error) {
             setMessage(error.message || 'Login failed. Please try again.');
         }
@@ -69,16 +48,8 @@ const LoginPage = ({ setIsLoggedIn }) => {
         const password = event.target.adminLoginPassword.value;
 
         try {
-            const response = await fetch(`http://localhost:5000/api/admin/authenticate?username=${username}&password=${password}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || 'Admin login failed');
-            }
+            const data = await api('/api/auth/login', { method: 'POST', body: { username, password, role: 'admin' } });
+            setSession({ token: data.token, user: data.user });
             navigate('/Admin');
         } catch (error) {
             setMessage(error.message || 'Admin Login failed. Please try again.');
