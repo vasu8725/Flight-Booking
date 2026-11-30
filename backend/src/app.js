@@ -24,6 +24,8 @@ function createApp() {
     // Slow down password guessing
     const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: true, legacyHeaders: false, skip: () => config.isTest(), message: { error: 'Too many attempts. Please try again later.' } });
     app.use('/api/auth', authLimiter, require('./routes/auth'));
+    app.use('/api/airports', require('./routes/airports'));
+    app.use('/api/flights', require('./routes/flights'));
     app.use('/api/passengers', require('./routes/passengers'));
 
     app.use(notFound);
