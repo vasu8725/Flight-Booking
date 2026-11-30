@@ -4,8 +4,8 @@ A full-stack flight booking application: passengers search flights (one-way or r
 
 **Stack:** React · Node.js / Express · MongoDB (Mongoose) · JWT · Docker · Jest + Supertest
 
-> **Live demo:** _TODO – add the Render URL after deploying (see [Deployment](#deployment))_
-> **API health:** _TODO – `https://<your-api>.onrender.com/health`_
+> **Live demo:** https://flight-booking-frontend-5jji.onrender.com/
+> **API health:** https://flight-booking-ouuc.onrender.com/health
 
 ## Origin and what changed
 
