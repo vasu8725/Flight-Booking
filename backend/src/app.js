@@ -26,6 +26,7 @@ function createApp() {
     app.use('/api/auth', authLimiter, require('./routes/auth'));
     app.use('/api/airports', require('./routes/airports'));
     app.use('/api/flights', require('./routes/flights'));
+    app.use('/api/bookings', require('./routes/bookings'));
     app.use('/api/passengers', require('./routes/passengers'));
 
     app.use(notFound);
