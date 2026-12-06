@@ -1,9 +1,26 @@
 .header_4 {
+    position: relative;
     background-color: #7AB2B2;
     color: black;
     padding: 2rem;
     text-align: center;
     font-size: 16px;
+}
+
+.header_4 .back_4 {
+    position: absolute;
+    left: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background-color: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.header_4 .back_4 img {
+    width: 2rem;
+    height: 2rem;
 }
 
 .main_4 {
