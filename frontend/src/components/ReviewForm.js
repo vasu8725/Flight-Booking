@@ -1,5 +1,6 @@
 import { api } from '../api';
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../review.css'; 
 
 const ReviewForm = () => {
@@ -7,6 +8,7 @@ const ReviewForm = () => {
   const [reviewText, setReviewText] = useState(''); 
   const [flightNumber, setFlightNumber] = useState(''); 
   const [message, setMessage] = useState(''); 
+  const navigate = useNavigate();
 
   useEffect(() => {
     highlightStars(rating);
@@ -96,6 +98,7 @@ const ReviewForm = () => {
           ></textarea>
           {message && <div className='out'><p className='message_1'>{message}</p></div>}
           <button type="submit">Submit</button>
+          <button type="button" className="go-back" onClick={() => navigate(-1)}>Go Back</button>
         </form>
       </div>
     </div>

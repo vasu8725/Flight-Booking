@@ -133,3 +133,7 @@ textarea {
     border-width: 1px;
     outline: 0;
 }
+
+.container_3 button.go-back {
+    margin-top: 10px;
+}

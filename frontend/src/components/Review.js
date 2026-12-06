@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import '../Reviews&Ratings.css';
 import { api } from '../api';
 
@@ -6,6 +7,7 @@ const Reviews = () => {
   const [overallRating, setOverallRating] = useState(0);
   const [reviewCount, setReviewCount] = useState(0);
   const [reviews, setReviews] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     api('/api/reviews')
@@ -44,6 +46,9 @@ const Reviews = () => {
             </div>
           </div>
         ))}
+      </div>
+      <div className="go-back-row">
+        <button className="go-back" onClick={() => navigate(-1)}>Go Back</button>
       </div>
     </div>
   );

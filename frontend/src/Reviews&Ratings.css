@@ -65,3 +65,20 @@ body {
     font-size: 1.1rem;
   }
   
+  .go-back-row {
+    text-align: center;
+    margin: 1.5rem 0;
+  }
+
+  .go-back {
+    padding: 0.7rem 2rem;
+    border: none;
+    background-color: #7AB2B2;
+    font-size: 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .go-back:hover {
+    background-color: #5eb2b2;
+  }
